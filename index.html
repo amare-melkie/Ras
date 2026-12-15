@@ -3,11 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JobSync · Ras listings</title>
-  <!-- Font Awesome for simple icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <title>Ras · Smart Job Board</title>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
-    /* ---------- GLOBAL ---------- */
+    :root {
+      --primary: #1e2b4f;
+      --primary-light: #2c3e6b;
+      --accent: #ffc857;
+      --bg: #f4f7fc;
+      --white: #ffffff;
+      --text: #1e2b4f;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 12px 30px -10px rgba(30, 43, 79, 0.12);
+    }
+
     * {
       margin: 0;
       padding: 0;
@@ -16,753 +27,1324 @@
     }
 
     body {
-      background: #f4f7fc;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ---------- TOP NAVBAR ---------- */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.5rem;
       display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      background: var(--primary);
+      color: var(--accent);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 10px rgba(30, 43, 79, 0.25);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quick-auth-btn {
+      background: var(--accent);
+      color: var(--primary);
+      border: none;
+      padding: 0.55rem 1.1rem;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+
+    .quick-auth-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(255, 200, 87, 0.4);
+    }
+
+    /* 3-LINE SIDE BUTTON (HAMBURGER) */
+    .menu-toggle-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: var(--white);
+      border: none;
+      display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      padding: 20px;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(30, 43, 79, 0.2);
+      transition: 0.2s;
     }
 
-    .app {
+    .menu-toggle-btn span {
+      width: 22px;
+      height: 2.5px;
+      background: var(--white);
+      border-radius: 4px;
+      transition: 0.2s;
+    }
+
+    .menu-toggle-btn:hover {
+      background: var(--primary-light);
+      transform: scale(1.03);
+    }
+
+    /* ---------- SIDE DRAWER (3-LINE MENU) ---------- */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+    }
+
+    .drawer-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      right: -320px;
+      width: 300px;
+      height: 100vh;
+      background: var(--white);
+      z-index: 250;
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      padding: 1.5rem;
+    }
+
+    .side-drawer.open {
+      right: 0;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-header h3 {
+      font-size: 1.2rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .close-drawer-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 1rem;
+    }
+
+    .drawer-profile {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1rem;
+      margin: 1rem 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .drawer-profile i {
+      font-size: 2rem;
+      color: var(--primary);
+    }
+
+    .drawer-profile-info h4 {
+      font-size: 0.95rem;
+      color: var(--primary);
+    }
+
+    .drawer-profile-info p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .drawer-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      margin-top: 0.5rem;
+    }
+
+    .drawer-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      background: transparent;
+      border: none;
       width: 100%;
-      max-width: 1400px;
-      background: white;
-      border-radius: 32px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      overflow: hidden;
-      transition: all 0.2s;
+      text-align: left;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      transition: 0.15s;
     }
 
-    /* ---------- AUTH PAGE (login / register) ---------- */
-    .auth-container {
+    .drawer-item i {
+      width: 20px;
+      color: var(--primary-light);
+    }
+
+    .drawer-item:hover,
+    .drawer-item.active {
+      background: #eef2f9;
+    }
+
+    .drawer-item .badge {
+      margin-left: auto;
+      background: var(--accent);
+      color: var(--primary);
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+
+    .drawer-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drawer-auth-btn {
+      width: 100%;
+      padding: 0.85rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      transition: 0.2s;
+    }
+
+    .drawer-auth-btn.login {
+      background: var(--primary);
+      color: var(--white);
+    }
+
+    .drawer-auth-btn.register {
+      background: #eef2f9;
+      color: var(--primary);
+    }
+
+    .drawer-auth-btn.logout {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    /* ---------- MAIN CONTENT ---------- */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    /* HERO / TOP BAR */
+    .top-banner {
+      background: linear-gradient(135deg, #1e2b4f 0%, #2c3e6b 100%);
+      color: var(--white);
+      border-radius: 24px;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
       display: flex;
       flex-wrap: wrap;
-      min-height: 600px;
-    }
-
-    .auth-left {
-      flex: 1 1 45%;
-      background: linear-gradient(135deg, #1e2b4f 0%, #2a3b6b 100%);
-      color: white;
-      padding: 3rem 2rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+      justify-content: space-between;
       align-items: center;
-      text-align: center;
+      gap: 1.5rem;
+      box-shadow: var(--shadow);
     }
 
-    .auth-left i {
-      font-size: 4rem;
-      margin-bottom: 1.5rem;
-      color: #ffc857;
+    .banner-text h1 {
+      font-size: 1.8rem;
+      margin-bottom: 0.4rem;
     }
 
-    .auth-left h1 {
-      font-size: 2.5rem;
-      margin-bottom: 1rem;
-      letter-spacing: -0.5px;
-    }
-
-    .auth-left p {
-      font-size: 1.1rem;
+    .banner-text p {
       opacity: 0.9;
-      max-width: 350px;
-      line-height: 1.6;
+      font-size: 0.95rem;
+      max-width: 520px;
     }
 
-    .auth-right {
-      flex: 1 1 55%;
-      padding: 3rem 2.5rem;
-      background: white;
+    .banner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* QUICK DEPARTMENT BUTTONS (ONE-CLICK FILTERING) */
+    .quick-filter-section {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 1.2rem 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--border);
+    }
+
+    .filter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .filter-header h3 {
+      font-size: 1rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-buttons-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filter-pill {
+      padding: 0.65rem 1.25rem;
+      border-radius: 30px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+
+    .filter-pill i {
+      color: #d97706;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--primary);
+      background: #eef2f9;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: var(--white);
+      border-color: var(--primary);
+      box-shadow: 0 6px 14px rgba(30, 43, 79, 0.25);
+    }
+
+    .filter-pill.active i {
+      color: var(--accent);
+    }
+
+    .all-pill {
+      background: var(--accent);
+      color: var(--primary);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .all-pill.active {
+      background: var(--primary);
+      color: var(--white);
+    }
+
+    /* ---------- JOB LISTINGS GRID ---------- */
+    .jobs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .job-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 1.4rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
       display: flex;
       flex-direction: column;
+      transition: 0.25s;
+      position: relative;
+    }
+
+    .job-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 16px 28px -12px rgba(30, 43, 79, 0.18);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+
+    /* Company Logo & Name (Respective Company, NOT Ras) */
+    .company-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .company-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #eef2f9;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
       justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      border: 1px solid var(--border);
+    }
+
+    .company-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--primary);
+    }
+
+    .job-type-tag {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .dept-badge {
+      background: #eef2f9;
+      color: var(--primary);
+      padding: 0.3rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .job-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .job-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 1.2rem;
+      flex: 1;
+    }
+
+    .job-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 1.1rem;
+    }
+
+    .skill-tag {
+      font-size: 0.75rem;
+      background: #f1f5f9;
+      color: #475569;
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+
+    .job-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .salary {
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 0.95rem;
+    }
+
+    .apply-btn {
+      background: var(--primary);
+      color: var(--white);
+      border: none;
+      padding: 0.55rem 1.1rem;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .apply-btn:hover {
+      background: var(--primary-light);
+      transform: scale(1.03);
+    }
+
+    .apply-btn.applied {
+      background: #10b981;
+      cursor: default;
+    }
+
+    /* ---------- AUTH MODAL (LOGIN & REGISTER) ---------- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .auth-modal {
+      background: var(--white);
+      width: 100%;
+      max-width: 440px;
+      border-radius: 24px;
+      padding: 2rem;
+      position: relative;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+      transform: translateY(15px);
+      transition: 0.25s;
+    }
+
+    .modal-overlay.open .auth-modal {
+      transform: translateY(0);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.2rem;
+      background: #f1f5f9;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      color: var(--primary);
     }
 
     .auth-tabs {
       display: flex;
-      gap: 1.5rem;
-      margin-bottom: 2rem;
-      border-bottom: 2px solid #e9ecf3;
-      padding-bottom: 0.75rem;
+      gap: 1rem;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 1.5rem;
     }
 
     .auth-tab {
-      font-size: 1.25rem;
-      font-weight: 600;
-      color: #6b7a8f;
+      padding-bottom: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
       cursor: pointer;
-      padding-bottom: 0.5rem;
       border-bottom: 3px solid transparent;
-      transition: 0.2s;
+      font-size: 1rem;
     }
 
     .auth-tab.active {
-      color: #1e2b4f;
-      border-bottom-color: #ffc857;
-    }
-
-    .auth-form {
-      display: block;
-    }
-
-    .auth-form.hidden {
-      display: none;
+      color: var(--primary);
+      border-bottom-color: var(--accent);
     }
 
     .form-group {
-      margin-bottom: 1.5rem;
+      margin-bottom: 1rem;
     }
 
     .form-group label {
       display: block;
-      font-weight: 500;
-      color: #1e2b4f;
-      margin-bottom: 0.5rem;
-      font-size: 0.95rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--primary);
     }
 
     .form-group input,
     .form-group select {
       width: 100%;
-      padding: 0.9rem 1.2rem;
-      border: 1.5px solid #dbe0e9;
-      border-radius: 14px;
-      font-size: 1rem;
-      transition: 0.2s;
+      padding: 0.75rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
       background: #fafcff;
     }
 
     .form-group input:focus,
     .form-group select:focus {
       outline: none;
-      border-color: #1e2b4f;
-      box-shadow: 0 0 0 3px rgba(30, 43, 79, 0.1);
-      background: white;
+      border-color: var(--primary);
+      background: var(--white);
     }
 
-    .btn-primary {
-      background: #1e2b4f;
-      color: white;
-      border: none;
-      padding: 1rem 2rem;
-      border-radius: 40px;
-      font-weight: 600;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: 0.2s;
+    .submit-btn {
       width: 100%;
-      letter-spacing: 0.3px;
+      background: var(--primary);
+      color: var(--white);
+      border: none;
+      padding: 0.85rem;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 0.5rem;
     }
 
-    .btn-primary:hover {
-      background: #2a3b6b;
-      transform: translateY(-2px);
-      box-shadow: 0 12px 20px -10px #1e2b4f;
+    .submit-btn:hover {
+      background: var(--primary-light);
     }
 
-    .demo-note {
-      margin-top: 1.8rem;
+    .demo-hint {
+      margin-top: 1rem;
       background: #f0f4fe;
-      padding: 1rem 1.2rem;
-      border-radius: 16px;
-      font-size: 0.9rem;
-      color: #1e2b4f;
-      border-left: 4px solid #ffc857;
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      color: var(--primary);
+      border-left: 4px solid var(--accent);
     }
 
-    .demo-note i {
-      margin-right: 8px;
-      color: #ffc857;
-    }
-
-    /* ---------- DASHBOARD (JOB LISTING) ---------- */
-    .dashboard {
+    /* ---------- EXTRA VIEWS (ACCOUNT / APPLICATIONS / OTHER) ---------- */
+    .view-panel {
       display: none;
-      padding: 2rem;
     }
 
-    .dashboard.active {
+    .view-panel.active {
       display: block;
     }
 
-    .app-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 2rem;
-      flex-wrap: wrap;
-      gap: 1rem;
+    .info-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 1.8rem;
+      border: 1px solid var(--border);
+      max-width: 700px;
+      margin: 0 auto;
     }
 
-    .user-greeting {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: #eef2f9;
-      padding: 0.5rem 1.5rem 0.5rem 1rem;
-      border-radius: 40px;
-    }
-
-    .user-greeting i {
-      font-size: 1.8rem;
-      color: #1e2b4f;
-    }
-
-    .user-greeting span {
-      font-weight: 600;
-      color: #1e2b4f;
-    }
-
-    .logout-btn {
-      background: transparent;
-      border: 1.5px solid #d0d8e7;
-      color: #1e2b4f;
-      padding: 0.6rem 1.5rem;
-      border-radius: 30px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .logout-btn:hover {
-      background: #f1f4fa;
-    }
-
-    /* Filter bar */
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      background: white;
-      border-radius: 50px;
-      padding: 0.75rem 1.5rem;
-      margin-bottom: 2rem;
-      box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.08);
-      border: 1px solid #e9ecf3;
-    }
-
-    .filter-left {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .filter-label {
-      font-weight: 600;
-      color: #1e2b4f;
-      margin-right: 8px;
-      font-size: 0.95rem;
-    }
-
-    .dept-btn {
-      background: #f0f4fe;
-      border: none;
-      padding: 0.6rem 1.2rem;
-      border-radius: 30px;
-      font-weight: 500;
-      color: #1e2b4f;
-      cursor: pointer;
-      transition: 0.15s;
-      font-size: 0.9rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .dept-btn i {
-      font-size: 0.9rem;
-      color: #ffc857;
-    }
-
-    .dept-btn.active {
-      background: #1e2b4f;
-      color: white;
-    }
-
-    .dept-btn.active i {
-      color: white;
-    }
-
-    .filter-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .all-btn {
-      background: #ffc857;
-      border: none;
-      padding: 0.6rem 1.8rem;
-      border-radius: 30px;
-      font-weight: 600;
-      color: #1e2b4f;
-      cursor: pointer;
-      transition: 0.15s;
-      font-size: 0.9rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .all-btn.active {
-      background: #1e2b4f;
-      color: white;
-    }
-
-    /* job cards grid */
-    .job-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 1.5rem;
-      margin-top: 1.5rem;
-    }
-
-    .job-card {
-      background: white;
-      border-radius: 24px;
-      padding: 1.5rem;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.02);
-      border: 1px solid #eef2f9;
-      transition: 0.2s;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-
-    .job-card:hover {
-      transform: translateY(-4px);
-      border-color: #ffc857;
-      box-shadow: 0 18px 30px -12px rgba(30, 43, 79, 0.15);
-    }
-
-    /* Ras company badge — prominent */
-    .company-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #1e2b4f;
-      color: white;
-      padding: 0.4rem 1.2rem 0.4rem 1rem;
-      border-radius: 30px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      margin-bottom: 0.8rem;
-      align-self: flex-start;
-      box-shadow: 0 4px 10px rgba(30, 43, 79, 0.25);
-      border: 1px solid #ffc857;
-    }
-
-    .company-badge i {
-      color: #ffc857;
-      font-size: 0.9rem;
-    }
-
-    .job-dept {
-      display: inline-block;
-      background: #eef2f9;
-      padding: 0.3rem 1rem;
-      border-radius: 30px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #1e2b4f;
-      letter-spacing: 0.3px;
+    .info-card h2 {
       margin-bottom: 1rem;
-      align-self: flex-start;
-      text-transform: uppercase;
+      color: var(--primary);
     }
 
-    .job-title {
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: #1e2b4f;
-      margin-bottom: 0.6rem;
-    }
-
-    .job-desc {
-      color: #5b6b82;
-      font-size: 0.95rem;
-      line-height: 1.5;
-      margin-bottom: 1.2rem;
-      flex: 1;
-    }
-
-    .job-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 0.5rem;
-      border-top: 1px dashed #dbe0e9;
-      padding-top: 1rem;
-    }
-
-    .job-salary {
-      font-weight: 600;
-      color: #1e2b4f;
-    }
-
-    .apply-btn {
-      background: transparent;
-      border: 1.5px solid #1e2b4f;
-      padding: 0.4rem 1.2rem;
-      border-radius: 30px;
-      font-weight: 500;
-      color: #1e2b4f;
-      cursor: pointer;
-      transition: 0.2s;
-      font-size: 0.85rem;
-    }
-
-    .apply-btn:hover {
-      background: #1e2b4f;
-      color: white;
-    }
-
-    .empty-message {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 3rem;
-      background: #fafcff;
-      border-radius: 30px;
-      color: #6b7a8f;
-      border: 1px dashed #b8c5d9;
-    }
-
-    .empty-message i {
-      font-size: 2.5rem;
+    .info-card p {
+      color: var(--text-muted);
+      line-height: 1.6;
       margin-bottom: 1rem;
-      color: #b8c5d9;
     }
 
-    /* responsive */
-    @media (max-width: 900px) {
-      .filter-bar {
-        flex-direction: column;
-        align-items: stretch;
-        border-radius: 30px;
-        gap: 0.7rem;
+    @media (max-width: 640px) {
+      .top-banner {
+        padding: 1.5rem;
       }
-      .filter-left {
-        justify-content: center;
+      .banner-text h1 {
+        font-size: 1.4rem;
       }
-      .filter-right {
-        justify-content: center;
-      }
-      .auth-container {
-        flex-direction: column;
-      }
-      .app {
-        border-radius: 24px;
+      .jobs-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
-  <div class="app" id="appContainer">
-    <!-- ========== AUTH PAGE ========== -->
-    <div class="auth-container" id="authPage">
-      <div class="auth-left">
-        <i class="fas fa-briefcase"></i>
-        <h1>JobSync</h1>
-        <p>Find the perfect role at Ras – tailored to your department, with one click.</p>
-      </div>
-      <div class="auth-right">
-        <div class="auth-tabs">
-          <div class="auth-tab active" data-tab="login">Sign in</div>
-          <div class="auth-tab" data-tab="register">Register</div>
-        </div>
 
-        <!-- login form -->
-        <form id="loginForm" class="auth-form">
-          <div class="form-group">
-            <label for="loginEmail"><i class="fas fa-envelope"></i> Email</label>
-            <input type="email" id="loginEmail" placeholder="you@example.com" value="demo@jobsync.com">
-          </div>
-          <div class="form-group">
-            <label for="loginPassword"><i class="fas fa-lock"></i> Password</label>
-            <input type="password" id="loginPassword" placeholder="••••••••" value="password123">
-          </div>
-          <button type="submit" class="btn-primary"><i class="fas fa-arrow-right-to-bracket"></i> Sign in</button>
-          <div class="demo-note">
-            <i class="fas fa-circle-info"></i> Demo credentials are pre-filled. Just click "Sign in".
-          </div>
-        </form>
-
-        <!-- register form -->
-        <form id="registerForm" class="auth-form hidden">
-          <div class="form-group">
-            <label for="regName"><i class="fas fa-user"></i> Full name</label>
-            <input type="text" id="regName" placeholder="Jane Doe" value="Jane Doe">
-          </div>
-          <div class="form-group">
-            <label for="regEmail"><i class="fas fa-envelope"></i> Email</label>
-            <input type="email" id="regEmail" placeholder="jane@example.com" value="jane@example.com">
-          </div>
-          <div class="form-group">
-            <label for="regPassword"><i class="fas fa-lock"></i> Password</label>
-            <input type="password" id="regPassword" placeholder="choose a password" value="password123">
-          </div>
-          <div class="form-group">
-            <label for="regDepartment"><i class="fas fa-building"></i> Department (for job matching)</label>
-            <select id="regDepartment">
-              <option value="Engineering">Engineering</option>
-              <option value="Design">Design</option>
-              <option value="Marketing">Marketing</option>
-              <option value="Sales">Sales</option>
-              <option value="HR">HR</option>
-            </select>
-          </div>
-          <button type="submit" class="btn-primary"><i class="fas fa-user-plus"></i> Create account</button>
-          <div class="demo-note">
-            <i class="fas fa-circle-info"></i> After registration you'll be logged in. (demo)
-          </div>
-        </form>
-      </div>
+  <!-- ========== TOP NAVBAR ========== -->
+  <header class="navbar">
+    <div class="brand" onclick="switchView('jobs')">
+      <div class="brand-icon"><i class="fas fa-briefcase"></i></div>
+      <span>Ras</span>
     </div>
 
-    <!-- ========== DASHBOARD ========== -->
-    <div class="dashboard" id="dashboardPage">
-      <div class="app-header">
-        <div class="user-greeting">
-          <i class="fas fa-user-circle"></i>
-          <span id="userNameDisplay">Jane Doe</span>
-          <span style="font-weight:400; color:#5f6f87; margin-left:6px;">· <span id="userDeptDisplay">Engineering</span></span>
-        </div>
-        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Log out</button>
+    <div class="nav-right">
+      <!-- Quick Login button in top bar (changes to Account if logged in) -->
+      <button class="quick-auth-btn" id="topAuthBtn" onclick="openAuthModal('login')">
+        <i class="fas fa-user"></i> <span>Login</span>
+      </button>
+
+      <!-- 3-LINE SIDE MENU BUTTON -->
+      <button class="menu-toggle-btn" onclick="toggleDrawer(true)" aria-label="Open menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========== SIDE DRAWER (3-LINE MENU) ========== -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer(false)"></div>
+  <aside class="side-drawer" id="sideDrawer">
+    <div>
+      <div class="drawer-header">
+        <h3><i class="fas fa-compass"></i> Ras Menu</h3>
+        <button class="close-drawer-btn" onclick="toggleDrawer(false)">
+          <i class="fas fa-times"></i>
+        </button>
       </div>
 
-      <!-- FILTER BAR -->
-      <div class="filter-bar">
-        <div class="filter-left">
-          <span class="filter-label"><i class="fas fa-filter"></i> Your department:</span>
-          <button class="dept-btn" data-dept="Engineering"><i class="fas fa-code"></i> Engineering</button>
-          <button class="dept-btn" data-dept="Design"><i class="fas fa-paint-brush"></i> Design</button>
-          <button class="dept-btn" data-dept="Marketing"><i class="fas fa-bullhorn"></i> Marketing</button>
-          <button class="dept-btn" data-dept="Sales"><i class="fas fa-chart-line"></i> Sales</button>
-          <button class="dept-btn" data-dept="HR"><i class="fas fa-users"></i> HR</button>
-        </div>
-        <div class="filter-right">
-          <button class="all-btn active" id="allJobsBtn"><i class="fas fa-list"></i> All listings</button>
+      <!-- User Profile Summary -->
+      <div class="drawer-profile" id="drawerProfileBox">
+        <i class="fas fa-user-circle"></i>
+        <div class="drawer-profile-info">
+          <h4 id="drawerUserName">Guest User</h4>
+          <p id="drawerUserDept">Login to match your department</p>
         </div>
       </div>
 
-      <!-- JOB GRID -->
-      <div class="job-grid" id="jobGrid"></div>
+      <!-- Choices: Account, Applications, Jobs, Other Choices -->
+      <nav class="drawer-nav">
+        <button class="drawer-item" onclick="switchView('account')">
+          <i class="fas fa-id-card"></i> Account
+        </button>
+        <button class="drawer-item" onclick="switchView('applications')">
+          <i class="fas fa-file-alt"></i> My Applications
+          <span class="badge" id="appCountBadge">0</span>
+        </button>
+        <button class="drawer-item active" id="navJobsBtn" onclick="switchView('jobs')">
+          <i class="fas fa-briefcase"></i> Job Listings
+        </button>
+        <button class="drawer-item" onclick="switchView('others')">
+          <i class="fas fa-sliders-h"></i> Other Choices & Settings
+        </button>
+      </nav>
+    </div>
+
+    <!-- Login / Register / Logout at bottom of side menu -->
+    <div class="drawer-footer" id="drawerFooter">
+      <!-- Populated dynamically by JS -->
+    </div>
+  </aside>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <main class="container">
+
+    <!-- VIEW 1: JOB LISTINGS (SHOWN FIRST BY DEFAULT) -->
+    <section class="view-panel active" id="view-jobs">
+      <div class="top-banner">
+        <div class="banner-text">
+          <h1>Find Your Next Opportunity</h1>
+          <p>Browse selective job listings. Use one-click department buttons to filter jobs tailored to your history.</p>
+        </div>
+        <div class="banner-actions">
+          <button class="quick-auth-btn" onclick="openAuthModal('register')">
+            <i class="fas fa-user-plus"></i> Register for Personalized Feed
+          </button>
+        </div>
+      </div>
+
+      <!-- ONE-CLICK DEPARTMENT FILTER BAR -->
+      <div class="quick-filter-section">
+        <div class="filter-header">
+          <h3><i class="fas fa-filter"></i> Selective Department Bar</h3>
+          <span style="font-size:0.82rem; color:var(--text-muted);" id="filterStatusText">Showing all listings</span>
+        </div>
+        <div class="filter-buttons-row" id="deptButtonsRow">
+          <button class="filter-pill all-pill active" data-dept="ALL">
+            <i class="fas fa-layer-group"></i> All Listings
+          </button>
+          <button class="filter-pill" data-dept="Engineering">
+            <i class="fas fa-code"></i> Engineering
+          </button>
+          <button class="filter-pill" data-dept="Design">
+            <i class="fas fa-paint-brush"></i> Design
+          </button>
+          <button class="filter-pill" data-dept="Marketing">
+            <i class="fas fa-bullhorn"></i> Marketing
+          </button>
+          <button class="filter-pill" data-dept="Sales">
+            <i class="fas fa-chart-line"></i> Sales
+          </button>
+          <button class="filter-pill" data-dept="HR">
+            <i class="fas fa-users"></i> HR
+          </button>
+        </div>
+      </div>
+
+      <!-- JOB CARDS GRID -->
+      <div class="jobs-grid" id="jobsGrid"></div>
+    </section>
+
+    <!-- VIEW 2: ACCOUNT -->
+    <section class="view-panel" id="view-account">
+      <div class="info-card" id="accountInfoCard"></div>
+    </section>
+
+    <!-- VIEW 3: MY APPLICATIONS -->
+    <section class="view-panel" id="view-applications">
+      <div class="info-card" id="applicationsInfoCard"></div>
+    </section>
+
+    <!-- VIEW 4: OTHER CHOICES & SETTINGS -->
+    <section class="view-panel" id="view-others">
+      <div class="info-card">
+        <h2><i class="fas fa-sliders-h"></i> Other Choices & Preferences</h2>
+        <p>Customize your job feed and notifications on Ras:</p>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:1rem;">
+          <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+            <input type="checkbox" checked> Email alerts for new department jobs
+          </label>
+          <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+            <input type="checkbox" checked> Remote-only opportunities
+          </label>
+          <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+            <input type="checkbox"> Show salary estimates upfront
+          </label>
+          <button class="submit-btn" style="margin-top:1rem; max-width:220px;" onclick="alert('Preferences saved (demo)!')">
+            Save Preferences
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========== LOGIN / REGISTER MODAL ========== -->
+  <div class="modal-overlay" id="authModalOverlay">
+    <div class="auth-modal">
+      <button class="modal-close" onclick="closeAuthModal()">
+        <i class="fas fa-times"></i>
+      </button>
+
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</div>
+        <div class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Register</div>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label><i class="fas fa-envelope"></i> Email</label>
+          <input type="email" id="loginEmail" value="demo@ras.com" required>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> Password</label>
+          <input type="password" id="loginPassword" value="password123" required>
+        </div>
+        <button type="submit" class="submit-btn">
+          <i class="fas fa-arrow-right-to-bracket"></i> Sign In
+        </button>
+        <div class="demo-hint">
+          <i class="fas fa-info-circle"></i> Demo ready: just click <strong>Sign In</strong>.
+        </div>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" class="hidden" style="display:none;" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Full Name</label>
+          <input type="text" id="regName" placeholder="e.g. Alex Bekele" required>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-envelope"></i> Email</label>
+          <input type="email" id="regEmail" placeholder="alex@example.com" required>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> Password</label>
+          <input type="password" id="regPassword" placeholder="Create a password" required>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-building"></i> Your Department (for smart matching)</label>
+          <select id="regDepartment">
+            <option value="Engineering">Engineering</option>
+            <option value="Design">Design</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Sales">Sales</option>
+            <option value="HR">HR</option>
+          </select>
+        </div>
+        <button type="submit" class="submit-btn">
+          <i class="fas fa-user-plus"></i> Create Account
+        </button>
+        <div class="demo-hint">
+          <i class="fas fa-info-circle"></i> Registering automatically logs you in and filters your department.
+        </div>
+      </form>
     </div>
   </div>
 
   <script>
-    (function() {
-      // ---------- JOB DATA — ALL COMPANY = "Ras" ----------
-      const jobsData = [
-        { id: 1, title: 'Frontend Developer', company: 'Ras', department: 'Engineering', salary: '$110k – $140k', description: 'React, TypeScript, and modern web APIs. Build beautiful UIs for Ras products.' },
-        { id: 2, title: 'Backend Engineer', company: 'Ras', department: 'Engineering', salary: '$120k – $160k', description: 'Node.js, Python, PostgreSQL. Design scalable microservices at Ras.' },
-        { id: 3, title: 'Product Designer', company: 'Ras', department: 'Design', salary: '$90k – $120k', description: 'Figma, user research, prototyping. Shape delightful experiences at Ras.' },
-        { id: 4, title: 'UX Researcher', company: 'Ras', department: 'Design', salary: '$85k – $110k', description: 'Conduct interviews, usability tests, and synthesize insights for Ras.' },
-        { id: 5, title: 'Marketing Manager', company: 'Ras', department: 'Marketing', salary: '$80k – $105k', description: 'Campaigns, SEO, content strategy. Drive brand awareness for Ras.' },
-        { id: 6, title: 'Sales Executive', company: 'Ras', department: 'Sales', salary: '$70k + commission', description: 'B2B sales, client relationships, and closing deals for Ras.' },
-        { id: 7, title: 'HR Generalist', company: 'Ras', department: 'HR', salary: '$65k – $85k', description: 'Onboarding, employee relations, and talent acquisition at Ras.' },
-        { id: 8, title: 'DevOps Engineer', company: 'Ras', department: 'Engineering', salary: '$130k – $170k', description: 'AWS, Kubernetes, CI/CD pipelines. Automate everything at Ras.' },
-        { id: 9, title: 'Graphic Designer', company: 'Ras', department: 'Design', salary: '$70k – $90k', description: 'Brand identity, social media visuals, and print materials for Ras.' },
-        { id: 10, title: 'Content Strategist', company: 'Ras', department: 'Marketing', salary: '$75k – $95k', description: 'Editorial calendars, brand voice, and long-form content for Ras.' },
-        { id: 11, title: 'Account Manager', company: 'Ras', department: 'Sales', salary: '$80k – $100k', description: 'Manage key accounts and drive customer success at Ras.' },
-        { id: 12, title: 'Recruiter', company: 'Ras', department: 'HR', salary: '$60k – $80k', description: 'Source, screen, and hire top talent for Ras across departments.' }
+    // ---------- JOB LISTINGS WITH THEIR RESPECTIVE COMPANIES (RAS IS THE WEBSITE) ----------
+    const jobsData = [
+      {
+        id: 1,
+        title: 'Frontend Developer',
+        company: 'TechNova Solutions',
+        department: 'Engineering',
+        type: 'Full-time · Remote',
+        salary: '$110k – $140k',
+        description: 'Build modern React & TypeScript web applications for global users.',
+        skills: ['React', 'TypeScript', 'CSS3']
+      },
+      {
+        id: 2,
+        title: 'Backend Engineer',
+        company: 'CloudScale Systems',
+        department: 'Engineering',
+        type: 'Full-time · Hybrid',
+        salary: '$125k – $160k',
+        description: 'Design scalable APIs and microservices using Node.js and PostgreSQL.',
+        skills: ['Node.js', 'PostgreSQL', 'Docker']
+      },
+      {
+        id: 3,
+        title: 'Product Designer',
+        company: 'DesignHive Studio',
+        department: 'Design',
+        type: 'Full-time · Remote',
+        salary: '$90k – $120k',
+        description: 'Craft intuitive user journeys, wireframes, and high-fidelity prototypes in Figma.',
+        skills: ['Figma', 'UI/UX', 'Prototyping']
+      },
+      {
+        id: 4,
+        title: 'UX Researcher',
+        company: 'UserFirst Labs',
+        department: 'Design',
+        type: 'Contract · Remote',
+        salary: '$85k – $110k',
+        description: 'Conduct user interviews and usability testing to shape product strategy.',
+        skills: ['User Testing', 'Analytics', 'Research']
+      },
+      {
+        id: 5,
+        title: 'Digital Marketing Manager',
+        company: 'GrowthMinds Media',
+        department: 'Marketing',
+        type: 'Full-time · On-site',
+        salary: '$80k – $105k',
+        description: 'Lead SEO, paid campaigns, and brand storytelling across channels.',
+        skills: ['SEO', 'Campaigns', 'Content']
+      },
+      {
+        id: 6,
+        title: 'Enterprise Sales Executive',
+        company: 'RevenueRocket Inc.',
+        department: 'Sales',
+        type: 'Full-time · Hybrid',
+        salary: '$75k + Commission',
+        description: 'Manage B2B client pipelines and close high-value SaaS deals.',
+        skills: ['B2B Sales', 'CRM', 'Negotiation']
+      },
+      {
+        id: 7,
+        title: 'HR & Talent Partner',
+        company: 'PeopleWorks Global',
+        department: 'HR',
+        type: 'Full-time · On-site',
+        salary: '$65k – $85k',
+        description: 'Oversee onboarding, employee engagement, and talent acquisition.',
+        skills: ['Recruiting', 'Onboarding', 'HRIS']
+      },
+      {
+        id: 8,
+        title: 'DevOps Engineer',
+        company: 'InfraCore Cloud',
+        department: 'Engineering',
+        type: 'Full-time · Remote',
+        salary: '$130k – $170k',
+        description: 'Maintain AWS infrastructure, Kubernetes clusters, and CI/CD pipelines.',
+        skills: ['AWS', 'Kubernetes', 'CI/CD']
+      },
+      {
+        id: 9,
+        title: 'Brand Graphic Designer',
+        company: 'CreativePulse Agency',
+        department: 'Design',
+        type: 'Part-time · Remote',
+        salary: '$70k – $90k',
+        description: 'Create visual identities, social kits, and marketing collateral.',
+        skills: ['Illustrator', 'Branding', 'Photoshop']
+      },
+      {
+        id: 10,
+        title: 'Content Strategist',
+        company: 'WordFlow Publishing',
+        department: 'Marketing',
+        type: 'Full-time · Remote',
+        salary: '$75k – $95k',
+        description: 'Develop editorial calendars and long-form thought leadership articles.',
+        skills: ['Copywriting', 'SEO', 'Strategy']
+      }
+    ];
+
+    // ---------- STATE ----------
+    let currentUser = null; // { name, email, department }
+    let activeDepartment = 'ALL';
+    let appliedJobIds = [];
+
+    // ---------- INITIAL SETUP ----------
+    if (!localStorage.getItem('rasUsers')) {
+      const demoUsers = [
+        { name: 'Demo User', email: 'demo@ras.com', password: 'password123', department: 'Engineering' }
       ];
+      localStorage.setItem('rasUsers', JSON.stringify(demoUsers));
+    }
 
-      // ---------- STATE ----------
-      let currentUser = null;
-      let activeFilter = { type: 'all' };
+    // ---------- RENDER JOBS ----------
+    function renderJobs() {
+      const grid = document.getElementById('jobsGrid');
+      const statusText = document.getElementById('filterStatusText');
+      grid.innerHTML = '';
 
-      const authPage = document.getElementById('authPage');
-      const dashboardPage = document.getElementById('dashboardPage');
+      const filtered = activeDepartment === 'ALL'
+        ? jobsData
+        : jobsData.filter(j => j.department === activeDepartment);
+
+      statusText.textContent = activeDepartment === 'ALL'
+        ? `Showing all ${filtered.length} listings`
+        : `Showing ${filtered.length} listings in ${activeDepartment}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:2rem; background:#fff; border-radius:16px;">No jobs found in this department.</div>`;
+        return;
+      }
+
+      filtered.forEach(job => {
+        const isApplied = appliedJobIds.includes(job.id);
+        const initials = job.company.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+
+        const card = document.createElement('div');
+        card.className = 'job-card';
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="company-info">
+              <div class="company-avatar">${initials}</div>
+              <div>
+                <div class="company-name">${job.company}</div>
+                <span class="job-type-tag">${job.type}</span>
+              </div>
+            </div>
+            <span class="dept-badge">${job.department}</span>
+          </div>
+
+          <div class="job-title">${job.title}</div>
+          <div class="job-desc">${job.description}</div>
+
+          <div class="job-skills">
+            ${job.skills.map(s => `<span class="skill-tag">${s}</span>`).join('')}
+          </div>
+
+          <div class="job-bottom">
+            <span class="salary">${job.salary}</span>
+            <button class="apply-btn ${isApplied ? 'applied' : ''}" onclick="applyForJob(${job.id})">
+              <i class="fas ${isApplied ? 'fa-check' : 'fa-paper-plane'}"></i>
+              ${isApplied ? 'Applied' : 'Apply'}
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // ---------- FILTER BUTTONS ----------
+    document.querySelectorAll('.filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeDepartment = btn.dataset.dept;
+        renderJobs();
+      });
+    });
+
+    // ---------- APPLY FOR JOB ----------
+    function applyForJob(jobId) {
+      if (!currentUser) {
+        alert('Please sign in or register first to apply for jobs!');
+        openAuthModal('login');
+        return;
+      }
+      if (!appliedJobIds.includes(jobId)) {
+        appliedJobIds.push(jobId);
+        renderJobs();
+        updateDrawerUI();
+        const job = jobsData.find(j => j.id === jobId);
+        alert(`✅ Application submitted for ${job.title} at ${job.company}!`);
+      }
+    }
+
+    // ---------- SIDE DRAWER CONTROLS ----------
+    function toggleDrawer(open) {
+      document.getElementById('sideDrawer').classList.toggle('open', open);
+      document.getElementById('drawerOverlay').classList.toggle('open', open);
+    }
+
+    // ---------- VIEW SWITCHING ----------
+    function switchView(viewName) {
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('view-' + viewName).classList.add('active');
+      toggleDrawer(false);
+
+      if (viewName === 'account') renderAccountView();
+      if (viewName === 'applications') renderApplicationsView();
+    }
+
+    function renderAccountView() {
+      const box = document.getElementById('accountInfoCard');
+      if (!currentUser) {
+        box.innerHTML = `
+          <h2><i class="fas fa-user-lock"></i> Account</h2>
+          <p>You are currently browsing as a guest. Sign in or create an account to save your department history and track applications.</p>
+          <button class="submit-btn" style="max-width:200px;" onclick="openAuthModal('login')">Login / Register</button>
+        `;
+      } else {
+        box.innerHTML = `
+          <h2><i class="fas fa-id-card"></i> My Account</h2>
+          <p><strong>Name:</strong> ${currentUser.name}</p>
+          <p><strong>Email:</strong> ${currentUser.email}</p>
+          <p><strong>Matched Department:</strong> ${currentUser.department}</p>
+          <p>Your job feed automatically highlights <strong>${currentUser.department}</strong> roles.</p>
+          <button class="submit-btn" style="max-width:200px; background:#b91c1c;" onclick="handleLogout()">Log Out</button>
+        `;
+      }
+    }
+
+    function renderApplicationsView() {
+      const box = document.getElementById('applicationsInfoCard');
+      if (appliedJobIds.length === 0) {
+        box.innerHTML = `
+          <h2><i class="fas fa-file-alt"></i> My Applications</h2>
+          <p>You haven't applied to any jobs yet. Browse the job listings and click "Apply" on roles you like.</p>
+          <button class="submit-btn" style="max-width:200px;" onclick="switchView('jobs')">Browse Jobs</button>
+        `;
+      } else {
+        const appliedJobs = jobsData.filter(j => appliedJobIds.includes(j.id));
+        box.innerHTML = `
+          <h2><i class="fas fa-file-alt"></i> My Applications (${appliedJobs.length})</h2>
+          <div style="display:flex; flex-direction:column; gap:12px; margin-top:1rem;">
+            ${appliedJobs.map(j => `
+              <div style="padding:1rem; border:1px solid var(--border); border-radius:14px; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <strong>${j.title}</strong> · ${j.company}
+                  <div style="font-size:0.85rem; color:var(--text-muted);">${j.department} · ${j.salary}</div>
+                </div>
+                <span style="background:#d1fae5; color:#065f46; padding:4px 10px; border-radius:20px; font-size:0.78rem; font-weight:700;">Submitted</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    // ---------- UPDATE DRAWER & TOP BAR UI ----------
+    function updateDrawerUI() {
+      const drawerName = document.getElementById('drawerUserName');
+      const drawerDept = document.getElementById('drawerUserDept');
+      const appBadge = document.getElementById('appCountBadge');
+      const drawerFooter = document.getElementById('drawerFooter');
+      const topAuthBtn = document.getElementById('topAuthBtn');
+
+      appBadge.textContent = appliedJobIds.length;
+
+      if (currentUser) {
+        drawerName.textContent = currentUser.name;
+        drawerDept.textContent = `${currentUser.department} Department`;
+        topAuthBtn.innerHTML = `<i class="fas fa-user-check"></i> <span>${currentUser.name.split(' ')[0]}</span>`;
+
+        drawerFooter.innerHTML = `
+          <button class="drawer-auth-btn logout" onclick="handleLogout()">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </button>
+        `;
+      } else {
+        drawerName.textContent = 'Guest User';
+        drawerDept.textContent = 'Login to match your department';
+        topAuthBtn.innerHTML = `<i class="fas fa-user"></i> <span>Login</span>`;
+
+        drawerFooter.innerHTML = `
+          <button class="drawer-auth-btn login" onclick="openAuthModal('login')">
+            <i class="fas fa-arrow-right-to-bracket"></i> Login
+          </button>
+          <button class="drawer-auth-btn register" onclick="openAuthModal('register')">
+            <i class="fas fa-user-plus"></i> Register
+          </button>
+        `;
+      }
+    }
+
+    // ---------- AUTH MODAL CONTROLS ----------
+    function openAuthModal(tab = 'login') {
+      toggleDrawer(false);
+      document.getElementById('authModalOverlay').classList.add('open');
+      switchAuthTab(tab);
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModalOverlay').classList.remove('open');
+    }
+
+    function switchAuthTab(tab) {
+      const tabLogin = document.getElementById('tabLogin');
+      const tabRegister = document.getElementById('tabRegister');
       const loginForm = document.getElementById('loginForm');
       const registerForm = document.getElementById('registerForm');
-      const authTabs = document.querySelectorAll('.auth-tab');
-      const userNameDisplay = document.getElementById('userNameDisplay');
-      const userDeptDisplay = document.getElementById('userDeptDisplay');
-      const logoutBtn = document.getElementById('logoutBtn');
-      const jobGrid = document.getElementById('jobGrid');
-      const allJobsBtn = document.getElementById('allJobsBtn');
-      const deptButtons = document.querySelectorAll('.dept-btn');
 
-      // ---------- TABS ----------
-      authTabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-          authTabs.forEach(t => t.classList.remove('active'));
-          tab.classList.add('active');
-          const target = tab.dataset.tab;
-          if (target === 'login') {
-            loginForm.classList.remove('hidden');
-            registerForm.classList.add('hidden');
-          } else {
-            loginForm.classList.add('hidden');
-            registerForm.classList.remove('hidden');
-          }
-        });
-      });
+      if (tab === 'login') {
+        tabLogin.classList.add('active');
+        tabRegister.classList.remove('active');
+        loginForm.style.display = 'block';
+        registerForm.style.display = 'none';
+      } else {
+        tabRegister.classList.add('active');
+        tabLogin.classList.remove('active');
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'block';
+      }
+    }
 
-      // ---------- LOGIN ----------
-      loginForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const email = document.getElementById('loginEmail').value.trim();
-        const password = document.getElementById('loginPassword').value;
+    // ---------- HANDLE LOGIN ----------
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
 
-        let department = 'Engineering';
-        const storedUsers = JSON.parse(localStorage.getItem('jobsyncUsers') || '[]');
-        const matchedUser = storedUsers.find(u => u.email === email);
-        if (matchedUser) {
-          department = matchedUser.department;
-        }
+      const users = JSON.parse(localStorage.getItem('rasUsers') || '[]');
+      const matched = users.find(u => u.email === email);
 
-        currentUser = {
-          name: email.split('@')[0] || 'Demo User',
-          email: email,
-          department: department
-        };
+      const dept = matched ? matched.department : 'Engineering';
+      const name = matched ? matched.name : email.split('@')[0];
 
-        showDashboard();
-      });
+      currentUser = { name, email, department: dept };
 
-      // ---------- REGISTER ----------
-      registerForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = document.getElementById('regName').value.trim() || 'New User';
-        const email = document.getElementById('regEmail').value.trim();
-        const password = document.getElementById('regPassword').value;
-        const department = document.getElementById('regDepartment').value;
+      // Automatically select user's department in the front filter bar!
+      selectDepartmentProgrammatically(dept);
 
-        if (!email || !password) {
-          alert('Please fill in email and password.');
-          return;
-        }
+      updateDrawerUI();
+      closeAuthModal();
+      renderJobs();
+    }
 
-        const storedUsers = JSON.parse(localStorage.getItem('jobsyncUsers') || '[]');
-        if (!storedUsers.some(u => u.email === email)) {
-          storedUsers.push({ name, email, password, department });
-          localStorage.setItem('jobsyncUsers', JSON.stringify(storedUsers));
-        }
+    // ---------- HANDLE REGISTER ----------
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const department = document.getElementById('regDepartment').value;
 
-        currentUser = { name, email, department };
-        showDashboard();
-      });
-
-      // ---------- SHOW DASHBOARD ----------
-      function showDashboard() {
-        if (!currentUser) return;
-        userNameDisplay.textContent = currentUser.name;
-        userDeptDisplay.textContent = currentUser.department;
-
-        authPage.style.display = 'none';
-        dashboardPage.classList.add('active');
-
-        activeFilter = { type: 'all' };
-        allJobsBtn.classList.add('active');
-        deptButtons.forEach(btn => btn.classList.remove('active'));
-
-        renderJobs();
+      const users = JSON.parse(localStorage.getItem('rasUsers') || '[]');
+      if (!users.some(u => u.email === email)) {
+        users.push({ name, email, password, department });
+        localStorage.setItem('rasUsers', JSON.stringify(users));
       }
 
-      // ---------- LOGOUT ----------
-      logoutBtn.addEventListener('click', () => {
-        currentUser = null;
-        authPage.style.display = 'flex';
-        dashboardPage.classList.remove('active');
-        authTabs.forEach(t => t.classList.remove('active'));
-        document.querySelector('.auth-tab[data-tab="login"]').classList.add('active');
-        loginForm.classList.remove('hidden');
-        registerForm.classList.add('hidden');
+      currentUser = { name, email, department };
+      selectDepartmentProgrammatically(department);
+      updateDrawerUI();
+      closeAuthModal();
+      renderJobs();
+    }
+
+    // Helper: auto-activate department button after login
+    function selectDepartmentProgrammatically(dept) {
+      activeDepartment = dept;
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.dept === dept);
       });
+    }
 
-      // ---------- FILTER LOGIC ----------
-      function getFilteredJobs() {
-        if (activeFilter.type === 'all') {
-          return jobsData;
-        } else if (activeFilter.type === 'department') {
-          return jobsData.filter(job => job.department === activeFilter.department);
-        }
-        return jobsData;
-      }
-
-      // Render job cards — with prominent "Ras" company badge
-      function renderJobs() {
-        const filtered = getFilteredJobs();
-        jobGrid.innerHTML = '';
-
-        if (filtered.length === 0) {
-          jobGrid.innerHTML = `
-            <div class="empty-message">
-              <i class="fas fa-briefcase"></i>
-              <h3>No jobs found</h3>
-              <p>Try another department or view all listings.</p>
-            </div>
-          `;
-          return;
-        }
-
-        filtered.forEach(job => {
-          const card = document.createElement('div');
-          card.className = 'job-card';
-          card.innerHTML = `
-            <div class="company-badge">
-              <i class="fas fa-building"></i> ${job.company}
-            </div>
-            <span class="job-dept">${job.department}</span>
-            <div class="job-title">${job.title}</div>
-            <div class="job-desc">${job.description}</div>
-            <div class="job-footer">
-              <span class="job-salary">${job.salary}</span>
-              <button class="apply-btn" data-job-id="${job.id}"><i class="fas fa-paper-plane"></i> Apply</button>
-            </div>
-          `;
-          jobGrid.appendChild(card);
-        });
-
-        document.querySelectorAll('.apply-btn').forEach(btn => {
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const jobId = btn.dataset.jobId;
-            const job = jobsData.find(j => j.id == jobId);
-            alert(`✅ Application submitted for: ${job.title} at ${job.company} (demo)`);
-          });
-        });
-      }
-
-      // ---------- FILTER EVENTS ----------
-      allJobsBtn.addEventListener('click', () => {
-        activeFilter = { type: 'all' };
-        allJobsBtn.classList.add('active');
-        deptButtons.forEach(btn => btn.classList.remove('active'));
-        renderJobs();
+    // ---------- LOGOUT ----------
+    function handleLogout() {
+      currentUser = null;
+      activeDepartment = 'ALL';
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.dept === 'ALL');
       });
+      updateDrawerUI();
+      renderJobs();
+      switchView('jobs');
+    }
 
-      deptButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-          const dept = btn.dataset.dept;
-          activeFilter = { type: 'department', department: dept };
-          allJobsBtn.classList.remove('active');
-          deptButtons.forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          renderJobs();
-        });
-      });
-
-      // ---------- INITIAL SETUP ----------
-      authPage.style.display = 'flex';
-      dashboardPage.classList.remove('active');
-
-      if (!localStorage.getItem('jobsyncUsers')) {
-        const demoUsers = [
-          { name: 'Demo User', email: 'demo@jobsync.com', password: 'password123', department: 'Engineering' },
-          { name: 'Jane Doe', email: 'jane@example.com', password: 'password123', department: 'Design' }
-        ];
-        localStorage.setItem('jobsyncUsers', JSON.stringify(demoUsers));
-      }
-    })();
+    // ---------- INITIAL RENDER ----------
+    updateDrawerUI();
+    renderJobs();
   </script>
 </body>
-</html>
+  </html>
