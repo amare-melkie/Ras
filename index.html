@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobSync · Ras listings</title>
+  <!-- Font Awesome for simple icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* ---------- GLOBAL ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: #f4f7fc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1400px;
+      background: white;
+      border-radius: 32px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+
+    /* ---------- AUTH PAGE (login / register) ---------- */
+    .auth-container {
+      display: flex;
+      flex-wrap: wrap;
+      min-height: 600px;
+    }
+
+    .auth-left {
+      flex: 1 1 45%;
+      background: linear-gradient(135deg, #1e2b4f 0%, #2a3b6b 100%);
+      color: white;
+      padding: 3rem 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .auth-left i {
+      font-size: 4rem;
+      margin-bottom: 1.5rem;
+      color: #ffc857;
+    }
+
+    .auth-left h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      letter-spacing: -0.5px;
+    }
+
+    .auth-left p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      max-width: 350px;
+      line-height: 1.6;
+    }
+
+    .auth-right {
+      flex: 1 1 55%;
+      padding: 3rem 2.5rem;
+      background: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid #e9ecf3;
+      padding-bottom: 0.75rem;
+    }
+
+    .auth-tab {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #6b7a8f;
+      cursor: pointer;
+      padding-bottom: 0.5rem;
+      border-bottom: 3px solid transparent;
+      transition: 0.2s;
+    }
+
+    .auth-tab.active {
+      color: #1e2b4f;
+      border-bottom-color: #ffc857;
+    }
+
+    .auth-form {
+      display: block;
+    }
+
+    .auth-form.hidden {
+      display: none;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 500;
+      color: #1e2b4f;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      border: 1.5px solid #dbe0e9;
+      border-radius: 14px;
+      font-size: 1rem;
+      transition: 0.2s;
+      background: #fafcff;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #1e2b4f;
+      box-shadow: 0 0 0 3px rgba(30, 43, 79, 0.1);
+      background: white;
+    }
+
+    .btn-primary {
+      background: #1e2b4f;
+      color: white;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      width: 100%;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primary:hover {
+      background: #2a3b6b;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 20px -10px #1e2b4f;
+    }
+
+    .demo-note {
+      margin-top: 1.8rem;
+      background: #f0f4fe;
+      padding: 1rem 1.2rem;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      color: #1e2b4f;
+      border-left: 4px solid #ffc857;
+    }
+
+    .demo-note i {
+      margin-right: 8px;
+      color: #ffc857;
+    }
+
+    /* ---------- DASHBOARD (JOB LISTING) ---------- */
+    .dashboard {
+      display: none;
+      padding: 2rem;
+    }
+
+    .dashboard.active {
+      display: block;
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .user-greeting {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #eef2f9;
+      padding: 0.5rem 1.5rem 0.5rem 1rem;
+      border-radius: 40px;
+    }
+
+    .user-greeting i {
+      font-size: 1.8rem;
+      color: #1e2b4f;
+    }
+
+    .user-greeting span {
+      font-weight: 600;
+      color: #1e2b4f;
+    }
+
+    .logout-btn {
+      background: transparent;
+      border: 1.5px solid #d0d8e7;
+      color: #1e2b4f;
+      padding: 0.6rem 1.5rem;
+      border-radius: 30px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .logout-btn:hover {
+      background: #f1f4fa;
+    }
+
+    /* Filter bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      border-radius: 50px;
+      padding: 0.75rem 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e9ecf3;
+    }
+
+    .filter-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-label {
+      font-weight: 600;
+      color: #1e2b4f;
+      margin-right: 8px;
+      font-size: 0.95rem;
+    }
+
+    .dept-btn {
+      background: #f0f4fe;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 30px;
+      font-weight: 500;
+      color: #1e2b4f;
+      cursor: pointer;
+      transition: 0.15s;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dept-btn i {
+      font-size: 0.9rem;
+      color: #ffc857;
+    }
+
+    .dept-btn.active {
+      background: #1e2b4f;
+      color: white;
+    }
+
+    .dept-btn.active i {
+      color: white;
+    }
+
+    .filter-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .all-btn {
+      background: #ffc857;
+      border: none;
+      padding: 0.6rem 1.8rem;
+      border-radius: 30px;
+      font-weight: 600;
+      color: #1e2b4f;
+      cursor: pointer;
+      transition: 0.15s;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .all-btn.active {
+      background: #1e2b4f;
+      color: white;
+    }
+
+    /* job cards grid */
+    .job-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .job-card {
+      background: white;
+      border-radius: 24px;
+      padding: 1.5rem;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.02);
+      border: 1px solid #eef2f9;
+      transition: 0.2s;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .job-card:hover {
+      transform: translateY(-4px);
+      border-color: #ffc857;
+      box-shadow: 0 18px 30px -12px rgba(30, 43, 79, 0.15);
+    }
+
+    /* Ras company badge — prominent */
+    .company-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1e2b4f;
+      color: white;
+      padding: 0.4rem 1.2rem 0.4rem 1rem;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-bottom: 0.8rem;
+      align-self: flex-start;
+      box-shadow: 0 4px 10px rgba(30, 43, 79, 0.25);
+      border: 1px solid #ffc857;
+    }
+
+    .company-badge i {
+      color: #ffc857;
+      font-size: 0.9rem;
+    }
+
+    .job-dept {
+      display: inline-block;
+      background: #eef2f9;
+      padding: 0.3rem 1rem;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #1e2b4f;
+      letter-spacing: 0.3px;
+      margin-bottom: 1rem;
+      align-self: flex-start;
+      text-transform: uppercase;
+    }
+
+    .job-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #1e2b4f;
+      margin-bottom: 0.6rem;
+    }
+
+    .job-desc {
+      color: #5b6b82;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 1.2rem;
+      flex: 1;
+    }
+
+    .job-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.5rem;
+      border-top: 1px dashed #dbe0e9;
+      padding-top: 1rem;
+    }
+
+    .job-salary {
+      font-weight: 600;
+      color: #1e2b4f;
+    }
+
+    .apply-btn {
+      background: transparent;
+      border: 1.5px solid #1e2b4f;
+      padding: 0.4rem 1.2rem;
+      border-radius: 30px;
+      font-weight: 500;
+      color: #1e2b4f;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.85rem;
+    }
+
+    .apply-btn:hover {
+      background: #1e2b4f;
+      color: white;
+    }
+
+    .empty-message {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem;
+      background: #fafcff;
+      border-radius: 30px;
+      color: #6b7a8f;
+      border: 1px dashed #b8c5d9;
+    }
+
+    .empty-message i {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      color: #b8c5d9;
+    }
+
+    /* responsive */
+    @media (max-width: 900px) {
+      .filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+        border-radius: 30px;
+        gap: 0.7rem;
+      }
+      .filter-left {
+        justify-content: center;
+      }
+      .filter-right {
+        justify-content: center;
+      }
+      .auth-container {
+        flex-direction: column;
+      }
+      .app {
+        border-radius: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="appContainer">
+    <!-- ========== AUTH PAGE ========== -->
+    <div class="auth-container" id="authPage">
+      <div class="auth-left">
+        <i class="fas fa-briefcase"></i>
+        <h1>JobSync</h1>
+        <p>Find the perfect role at Ras – tailored to your department, with one click.</p>
+      </div>
+      <div class="auth-right">
+        <div class="auth-tabs">
+          <div class="auth-tab active" data-tab="login">Sign in</div>
+          <div class="auth-tab" data-tab="register">Register</div>
+        </div>
+
+        <!-- login form -->
+        <form id="loginForm" class="auth-form">
+          <div class="form-group">
+            <label for="loginEmail"><i class="fas fa-envelope"></i> Email</label>
+            <input type="email" id="loginEmail" placeholder="you@example.com" value="demo@jobsync.com">
+          </div>
+          <div class="form-group">
+            <label for="loginPassword"><i class="fas fa-lock"></i> Password</label>
+            <input type="password" id="loginPassword" placeholder="••••••••" value="password123">
+          </div>
+          <button type="submit" class="btn-primary"><i class="fas fa-arrow-right-to-bracket"></i> Sign in</button>
+          <div class="demo-note">
+            <i class="fas fa-circle-info"></i> Demo credentials are pre-filled. Just click "Sign in".
+          </div>
+        </form>
+
+        <!-- register form -->
+        <form id="registerForm" class="auth-form hidden">
+          <div class="form-group">
+            <label for="regName"><i class="fas fa-user"></i> Full name</label>
+            <input type="text" id="regName" placeholder="Jane Doe" value="Jane Doe">
+          </div>
+          <div class="form-group">
+            <label for="regEmail"><i class="fas fa-envelope"></i> Email</label>
+            <input type="email" id="regEmail" placeholder="jane@example.com" value="jane@example.com">
+          </div>
+          <div class="form-group">
+            <label for="regPassword"><i class="fas fa-lock"></i> Password</label>
+            <input type="password" id="regPassword" placeholder="choose a password" value="password123">
+          </div>
+          <div class="form-group">
+            <label for="regDepartment"><i class="fas fa-building"></i> Department (for job matching)</label>
+            <select id="regDepartment">
+              <option value="Engineering">Engineering</option>
+              <option value="Design">Design</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Sales">Sales</option>
+              <option value="HR">HR</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-primary"><i class="fas fa-user-plus"></i> Create account</button>
+          <div class="demo-note">
+            <i class="fas fa-circle-info"></i> After registration you'll be logged in. (demo)
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ========== DASHBOARD ========== -->
+    <div class="dashboard" id="dashboardPage">
+      <div class="app-header">
+        <div class="user-greeting">
+          <i class="fas fa-user-circle"></i>
+          <span id="userNameDisplay">Jane Doe</span>
+          <span style="font-weight:400; color:#5f6f87; margin-left:6px;">· <span id="userDeptDisplay">Engineering</span></span>
+        </div>
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Log out</button>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div class="filter-bar">
+        <div class="filter-left">
+          <span class="filter-label"><i class="fas fa-filter"></i> Your department:</span>
+          <button class="dept-btn" data-dept="Engineering"><i class="fas fa-code"></i> Engineering</button>
+          <button class="dept-btn" data-dept="Design"><i class="fas fa-paint-brush"></i> Design</button>
+          <button class="dept-btn" data-dept="Marketing"><i class="fas fa-bullhorn"></i> Marketing</button>
+          <button class="dept-btn" data-dept="Sales"><i class="fas fa-chart-line"></i> Sales</button>
+          <button class="dept-btn" data-dept="HR"><i class="fas fa-users"></i> HR</button>
+        </div>
+        <div class="filter-right">
+          <button class="all-btn active" id="allJobsBtn"><i class="fas fa-list"></i> All listings</button>
+        </div>
+      </div>
+
+      <!-- JOB GRID -->
+      <div class="job-grid" id="jobGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- JOB DATA — ALL COMPANY = "Ras" ----------
+      const jobsData = [
+        { id: 1, title: 'Frontend Developer', company: 'Ras', department: 'Engineering', salary: '$110k – $140k', description: 'React, TypeScript, and modern web APIs. Build beautiful UIs for Ras products.' },
+        { id: 2, title: 'Backend Engineer', company: 'Ras', department: 'Engineering', salary: '$120k – $160k', description: 'Node.js, Python, PostgreSQL. Design scalable microservices at Ras.' },
+        { id: 3, title: 'Product Designer', company: 'Ras', department: 'Design', salary: '$90k – $120k', description: 'Figma, user research, prototyping. Shape delightful experiences at Ras.' },
+        { id: 4, title: 'UX Researcher', company: 'Ras', department: 'Design', salary: '$85k – $110k', description: 'Conduct interviews, usability tests, and synthesize insights for Ras.' },
+        { id: 5, title: 'Marketing Manager', company: 'Ras', department: 'Marketing', salary: '$80k – $105k', description: 'Campaigns, SEO, content strategy. Drive brand awareness for Ras.' },
+        { id: 6, title: 'Sales Executive', company: 'Ras', department: 'Sales', salary: '$70k + commission', description: 'B2B sales, client relationships, and closing deals for Ras.' },
+        { id: 7, title: 'HR Generalist', company: 'Ras', department: 'HR', salary: '$65k – $85k', description: 'Onboarding, employee relations, and talent acquisition at Ras.' },
+        { id: 8, title: 'DevOps Engineer', company: 'Ras', department: 'Engineering', salary: '$130k – $170k', description: 'AWS, Kubernetes, CI/CD pipelines. Automate everything at Ras.' },
+        { id: 9, title: 'Graphic Designer', company: 'Ras', department: 'Design', salary: '$70k – $90k', description: 'Brand identity, social media visuals, and print materials for Ras.' },
+        { id: 10, title: 'Content Strategist', company: 'Ras', department: 'Marketing', salary: '$75k – $95k', description: 'Editorial calendars, brand voice, and long-form content for Ras.' },
+        { id: 11, title: 'Account Manager', company: 'Ras', department: 'Sales', salary: '$80k – $100k', description: 'Manage key accounts and drive customer success at Ras.' },
+        { id: 12, title: 'Recruiter', company: 'Ras', department: 'HR', salary: '$60k – $80k', description: 'Source, screen, and hire top talent for Ras across departments.' }
+      ];
+
+      // ---------- STATE ----------
+      let currentUser = null;
+      let activeFilter = { type: 'all' };
+
+      const authPage = document.getElementById('authPage');
+      const dashboardPage = document.getElementById('dashboardPage');
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const authTabs = document.querySelectorAll('.auth-tab');
+      const userNameDisplay = document.getElementById('userNameDisplay');
+      const userDeptDisplay = document.getElementById('userDeptDisplay');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const jobGrid = document.getElementById('jobGrid');
+      const allJobsBtn = document.getElementById('allJobsBtn');
+      const deptButtons = document.querySelectorAll('.dept-btn');
+
+      // ---------- TABS ----------
+      authTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          authTabs.forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          const target = tab.dataset.tab;
+          if (target === 'login') {
+            loginForm.classList.remove('hidden');
+            registerForm.classList.add('hidden');
+          } else {
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+          }
+        });
+      });
+
+      // ---------- LOGIN ----------
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+
+        let department = 'Engineering';
+        const storedUsers = JSON.parse(localStorage.getItem('jobsyncUsers') || '[]');
+        const matchedUser = storedUsers.find(u => u.email === email);
+        if (matchedUser) {
+          department = matchedUser.department;
+        }
+
+        currentUser = {
+          name: email.split('@')[0] || 'Demo User',
+          email: email,
+          department: department
+        };
+
+        showDashboard();
+      });
+
+      // ---------- REGISTER ----------
+      registerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('regName').value.trim() || 'New User';
+        const email = document.getElementById('regEmail').value.trim();
+        const password = document.getElementById('regPassword').value;
+        const department = document.getElementById('regDepartment').value;
+
+        if (!email || !password) {
+          alert('Please fill in email and password.');
+          return;
+        }
+
+        const storedUsers = JSON.parse(localStorage.getItem('jobsyncUsers') || '[]');
+        if (!storedUsers.some(u => u.email === email)) {
+          storedUsers.push({ name, email, password, department });
+          localStorage.setItem('jobsyncUsers', JSON.stringify(storedUsers));
+        }
+
+        currentUser = { name, email, department };
+        showDashboard();
+      });
+
+      // ---------- SHOW DASHBOARD ----------
+      function showDashboard() {
+        if (!currentUser) return;
+        userNameDisplay.textContent = currentUser.name;
+        userDeptDisplay.textContent = currentUser.department;
+
+        authPage.style.display = 'none';
+        dashboardPage.classList.add('active');
+
+        activeFilter = { type: 'all' };
+        allJobsBtn.classList.add('active');
+        deptButtons.forEach(btn => btn.classList.remove('active'));
+
+        renderJobs();
+      }
+
+      // ---------- LOGOUT ----------
+      logoutBtn.addEventListener('click', () => {
+        currentUser = null;
+        authPage.style.display = 'flex';
+        dashboardPage.classList.remove('active');
+        authTabs.forEach(t => t.classList.remove('active'));
+        document.querySelector('.auth-tab[data-tab="login"]').classList.add('active');
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+      });
+
+      // ---------- FILTER LOGIC ----------
+      function getFilteredJobs() {
+        if (activeFilter.type === 'all') {
+          return jobsData;
+        } else if (activeFilter.type === 'department') {
+          return jobsData.filter(job => job.department === activeFilter.department);
+        }
+        return jobsData;
+      }
+
+      // Render job cards — with prominent "Ras" company badge
+      function renderJobs() {
+        const filtered = getFilteredJobs();
+        jobGrid.innerHTML = '';
+
+        if (filtered.length === 0) {
+          jobGrid.innerHTML = `
+            <div class="empty-message">
+              <i class="fas fa-briefcase"></i>
+              <h3>No jobs found</h3>
+              <p>Try another department or view all listings.</p>
+            </div>
+          `;
+          return;
+        }
+
+        filtered.forEach(job => {
+          const card = document.createElement('div');
+          card.className = 'job-card';
+          card.innerHTML = `
+            <div class="company-badge">
+              <i class="fas fa-building"></i> ${job.company}
+            </div>
+            <span class="job-dept">${job.department}</span>
+            <div class="job-title">${job.title}</div>
+            <div class="job-desc">${job.description}</div>
+            <div class="job-footer">
+              <span class="job-salary">${job.salary}</span>
+              <button class="apply-btn" data-job-id="${job.id}"><i class="fas fa-paper-plane"></i> Apply</button>
+            </div>
+          `;
+          jobGrid.appendChild(card);
+        });
+
+        document.querySelectorAll('.apply-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const jobId = btn.dataset.jobId;
+            const job = jobsData.find(j => j.id == jobId);
+            alert(`✅ Application submitted for: ${job.title} at ${job.company} (demo)`);
+          });
+        });
+      }
+
+      // ---------- FILTER EVENTS ----------
+      allJobsBtn.addEventListener('click', () => {
+        activeFilter = { type: 'all' };
+        allJobsBtn.classList.add('active');
+        deptButtons.forEach(btn => btn.classList.remove('active'));
+        renderJobs();
+      });
+
+      deptButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dept = btn.dataset.dept;
+          activeFilter = { type: 'department', department: dept };
+          allJobsBtn.classList.remove('active');
+          deptButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderJobs();
+        });
+      });
+
+      // ---------- INITIAL SETUP ----------
+      authPage.style.display = 'flex';
+      dashboardPage.classList.remove('active');
+
+      if (!localStorage.getItem('jobsyncUsers')) {
+        const demoUsers = [
+          { name: 'Demo User', email: 'demo@jobsync.com', password: 'password123', department: 'Engineering' },
+          { name: 'Jane Doe', email: 'jane@example.com', password: 'password123', department: 'Design' }
+        ];
+        localStorage.setItem('jobsyncUsers', JSON.stringify(demoUsers));
+      }
+    })();
+  </script>
+</body>
+</html>
